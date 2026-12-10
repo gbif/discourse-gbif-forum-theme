@@ -288,12 +288,20 @@ input:focus, textarea:focus, .select-kit.is-expanded .select-kit-header {
 /* Replies, views and activity: Discourse pads the replies link (12px) and the activity link (15px)
    but not the views number, so the three sat at different heights. Same box for all three. */
 .topic-list td.num a,
+.topic-list td.num button,
+.topic-list td.num .btn,
 .topic-list td.num .number,
 .topic-list td.num .relative-date {
   display: inline;
   padding: 0;
+  margin: 0;
+  min-height: 0;
+  height: auto;
+  border: 0;
+  background: transparent;
   font-size: 14px;
   line-height: 20px;
+  vertical-align: baseline;
 }
 .topic-list .topic-list-item:hover { background: var(--hover); }
 .topic-list .topic-list-item:hover a.title { color: var(--gbif-brand); }
@@ -544,10 +552,21 @@ body.categories-list .navigation-container { margin-bottom: 24px; }
   text-align: left;
 }
 /* The category icon sits on its own line above the name, so every name starts at the same left
-   edge and long names wrap cleanly. Colour squares (categories without an icon) get the same slot. */
-.category-boxes h3 .badge-category { flex-direction: column; align-items: flex-start; gap: 14px; }
-.category-boxes h3 .badge-category > .d-icon { font-size: 20px; width: 20px; height: 20px; margin: 0; }
-.category-boxes h3 .badge-category.--style-square::before { width: 14px; height: 14px; margin: 3px 0; border-radius: 2px; }
+   edge and long names wrap cleanly. Colour squares (categories without an icon) get the same slot,
+   and the lock of a private category stays on that line, next to the icon or square.
+   (#main-outlet: Discourse centres box content with a more specific rule.) */
+#main-outlet .category-boxes h3 .badge-category {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px 8px;
+  text-align: left;
+}
+#main-outlet .category-boxes h3 .badge-category .badge-category__name { flex: 0 0 100%; }
+#main-outlet .category-boxes h3 .badge-category > .d-icon { font-size: 20px; width: 20px; height: 20px; margin: 0; }
+#main-outlet .category-boxes h3 .badge-category > .d-icon-lock { font-size: 14px; width: 14px; height: 14px; color: var(--gbif-muted); }
+#main-outlet .category-boxes h3 .badge-category.--style-square::before { width: 14px; height: 14px; margin: 3px 0; border-radius: 2px; }
 /* Names wrap instead of being cut off */
 .category-boxes h3 { overflow: visible; }
 .category-boxes h3 .badge-category,

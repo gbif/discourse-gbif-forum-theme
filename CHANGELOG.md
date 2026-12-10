@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5 (2026-12-10)
+- Topic list: replies count aligned with views and activity for signed-in members (it is a button for them, a link for visitors)
+- Homepage cards: icons left-aligned above the category name (Discourse's own centring rule was winning); the lock of a private category sits next to its icon or square
+
 ## 0.3.4 (2026-12-10)
 - Topic list: replies, views and activity numbers aligned; light lines between topics; more space per topic; quieter category chip; excerpt limited to ~65 characters per line
 - Homepage cards: category icon on its own line above the name
