@@ -287,11 +287,13 @@ input:focus, textarea:focus, .select-kit.is-expanded .select-kit-header {
 .topic-list .topic-list-item td.num { padding-top: 43px; }
 /* Replies, views and activity: Discourse pads the replies link (12px) and the activity link (15px)
    but not the views number, so the three sat at different heights. Same box for all three. */
-.topic-list td.num a,
-.topic-list td.num button,
-.topic-list td.num .btn,
-.topic-list td.num .number,
-.topic-list td.num .relative-date {
+/* #main-outlet: Discourse pads .badge-posts with a more specific rule (.topic-list-data.num …) */
+#main-outlet .topic-list td.num a,
+#main-outlet .topic-list td.num .badge-posts,
+#main-outlet .topic-list td.num button,
+#main-outlet .topic-list td.num .btn,
+#main-outlet .topic-list td.num .number,
+#main-outlet .topic-list td.num .relative-date {
   display: inline;
   padding: 0;
   margin: 0;
@@ -589,6 +591,18 @@ body.categories-list .navigation-container { margin-bottom: 24px; }
     color-mix(in srgb, var(--category-badge-color) 14%, transparent);
 }
 #main-outlet .category-boxes h3 .badge-category > .d-icon-lock { font-size: 14px; width: 14px; height: 14px; margin: 0; color: var(--gbif-muted); }
+/* A square chosen as an icon (square, square-full, stop) draws a bigger, rounded square than
+   the colour square; draw it exactly like the colour square instead, and hide the glyph. */
+#main-outlet .category-boxes h3 .badge-category > .d-icon-square,
+#main-outlet .category-boxes h3 .badge-category > .d-icon-square-full,
+#main-outlet .category-boxes h3 .badge-category > .d-icon-stop {
+  background:
+    linear-gradient(var(--category-badge-color), var(--category-badge-color)) center / 12px 12px no-repeat,
+    color-mix(in srgb, var(--category-badge-color) 14%, transparent);
+}
+#main-outlet .category-boxes h3 .badge-category > .d-icon-square use,
+#main-outlet .category-boxes h3 .badge-category > .d-icon-square-full use,
+#main-outlet .category-boxes h3 .badge-category > .d-icon-stop use { display: none; }
 /* Names wrap instead of being cut off */
 .category-boxes h3 { overflow: visible; }
 .category-boxes h3 .badge-category,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.8 (2026-12-10)
+- Topic list: replies count now really aligned with views and activity (Discourse's padding on it uses a more specific rule; the theme's rule now outranks it)
+
+## 0.3.7 (2026-12-10)
+- Homepage cards: a square chosen as a category icon is drawn like the colour square, so it matches the other tiles
+
 ## 0.3.6 (2026-12-10)
 - Homepage cards: category icons on even 32px tiles tinted with the category colour; categories without an icon get the same tile with a colour square
 

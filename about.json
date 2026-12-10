@@ -4,7 +4,7 @@
   "license_url": "https://github.com/gbif/discourse-gbif-forum-theme/blob/main/LICENSE",
   "component": false,
   "authors": "GBIF Secretariat",
-  "theme_version": "0.3.6",
+  "theme_version": "0.3.8",
   "minimum_discourse_version": "3.3.0",
   "assets": {
     "forum_logo": "assets/gbif-forum-logo.svg",
