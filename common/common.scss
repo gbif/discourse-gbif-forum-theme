@@ -564,9 +564,31 @@ body.categories-list .navigation-container { margin-bottom: 24px; }
   text-align: left;
 }
 #main-outlet .category-boxes h3 .badge-category .badge-category__name { flex: 0 0 100%; }
-#main-outlet .category-boxes h3 .badge-category > .d-icon { font-size: 20px; width: 20px; height: 20px; margin: 0; }
-#main-outlet .category-boxes h3 .badge-category > .d-icon-lock { font-size: 14px; width: 14px; height: 14px; color: var(--gbif-muted); }
-#main-outlet .category-boxes h3 .badge-category.--style-square::before { width: 14px; height: 14px; margin: 3px 0; border-radius: 2px; }
+/* Icon tiles: icons from the icon set fill their box very differently (a solid database vs a
+   thin line chart), so each sits on a 32px tile tinted with its category colour, which carries the
+   visual weight evenly. Categories without an icon get the same tile with a 12px colour square. */
+#main-outlet .category-boxes h3 .badge-category > .d-icon:not(.d-icon-lock) {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  margin: 0;
+  font-size: 16px;
+  border-radius: var(--gbif-radius);
+  background: color-mix(in srgb, var(--category-badge-color) 14%, transparent);
+  color: var(--category-badge-color);
+  overflow: visible;
+}
+#main-outlet .category-boxes h3 .badge-category.--style-square::before {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border-radius: var(--gbif-radius);
+  background:
+    linear-gradient(var(--category-badge-color), var(--category-badge-color)) center / 12px 12px no-repeat,
+    color-mix(in srgb, var(--category-badge-color) 14%, transparent);
+}
+#main-outlet .category-boxes h3 .badge-category > .d-icon-lock { font-size: 14px; width: 14px; height: 14px; margin: 0; color: var(--gbif-muted); }
 /* Names wrap instead of being cut off */
 .category-boxes h3 { overflow: visible; }
 .category-boxes h3 .badge-category,

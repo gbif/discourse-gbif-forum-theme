@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.6 (2026-12-10)
+- Homepage cards: category icons on even 32px tiles tinted with the category colour; categories without an icon get the same tile with a colour square
+
 ## 0.3.5 (2026-12-10)
 - Topic list: replies count aligned with views and activity for signed-in members (it is a button for them, a link for visitors)
 - Homepage cards: icons left-aligned above the category name (Discourse's own centring rule was winning); the lock of a private category sits next to its icon or square
