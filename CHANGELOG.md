@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.9 (2026-12-10)
+- Dropdowns: one outline on the open button; search field flush on top of the list; category rows with room, hairlines, muted counts and two-line descriptions; current category marked like the selected topic; quieter "Remove filter"
+
 ## 0.3.8 (2026-12-10)
 - Topic list: replies count now really aligned with views and activity (Discourse's padding on it uses a more specific rule; the theme's rule now outranks it)
 
