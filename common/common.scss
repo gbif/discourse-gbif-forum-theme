@@ -1,0 +1,978 @@
+/* GBIF Forum theme
+   Brings the GBIF Data Blog minimal design (v2) to discourse.gbif.org, so the Forum and the Blog
+   read as one family of GBIF tools.
+   - Bitter SemiBold for titles, Rubik for text (the GBIF editorial pairing)
+   - GBIF.org Design System colours, set as the colour palettes in about.json:
+     text (ink-80) #4F4C4D, brand green #4C9C2E, brand-strong #499134, brand-soft #EDF5EA
+   - Hairlines instead of shadows, 4px corners everywhere (radius-sm, taken from the logo's corner)
+   - Outlined chips that fill with green when active, no all-caps text
+   - The GBIF Forum pill as the header logo (javascripts/.../gbif-forum-logo.js)
+   Colours come from Discourse's palette variables (--primary, --tertiary, ...), so the same rules
+   work in the GBIF Light and GBIF Dark palettes. */
+
+/* ---------- Fonts (OFL, bundled from @fontsource) ---------- */
+$latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+$latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+
+@mixin face($family, $weight, $file, $range) {
+  @font-face {
+    font-family: $family;
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url($file) format("woff2");
+    unicode-range: $range;
+  }
+}
+@include face("Rubik", 400, $rubik_400, $latin);
+@include face("Rubik", 400, $rubik_400_ext, $latin-ext);
+@include face("Rubik", 500, $rubik_500, $latin);
+@include face("Rubik", 500, $rubik_500_ext, $latin-ext);
+@include face("Rubik", 600, $rubik_600, $latin);
+@include face("Rubik", 600, $rubik_600_ext, $latin-ext);
+@include face("Bitter", 600, $bitter_600, $latin);
+@include face("Bitter", 600, $bitter_600_ext, $latin-ext);
+
+/* ---------- Tokens ---------- */
+html:root {
+  --font-family: "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --heading-font-family: "Bitter", Georgia, "Times New Roman", serif;
+  --gbif-radius: 4px;
+  --gbif-rule: var(--primary-low);          /* quiet separators */
+  --gbif-rule-strong: var(--primary-medium); /* hairlines that frame things */
+  --gbif-muted: var(--primary-high);        /* meta: dates, counts, bylines */
+  --gbif-brand: var(--tertiary);
+  --gbif-brand-strong: var(--quaternary);
+  --gbif-brand-soft: var(--selected);
+
+  /* Discourse's own radius variables */
+  --d-border-radius: var(--gbif-radius);
+  --d-border-radius-large: var(--gbif-radius);
+  --d-button-border-radius: var(--gbif-radius);
+  --d-input-border-radius: var(--gbif-radius);
+  --d-nav-pill-border-radius: var(--gbif-radius);
+}
+
+body {
+  font-family: var(--font-family);
+}
+h1, h2, h3, h4,
+.fancy-title,
+#topic-title h1,
+.topic-list .main-link a.title,
+.category-heading h1,
+.category-title-header .category-title,
+.cooked h1, .cooked h2, .cooked h3, .cooked h4 {
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+::selection { background: var(--highlight); color: var(--primary); }
+:focus-visible { outline: 2px solid var(--gbif-brand); outline-offset: 2px; }
+
+/* ---------- Header: the Forum pill on a thin bar with a hairline ---------- */
+.d-header {
+  box-shadow: none;
+  border-bottom: 1px solid var(--gbif-rule-strong);
+  height: 4em;
+}
+.d-header #site-logo,
+.d-header .logo-big,
+.d-header .logo-mobile {
+  height: 38px;
+  max-height: 38px;
+  width: auto;
+}
+.mobile-view .d-header #site-logo { height: 32px; max-height: 32px; }
+.d-header .title a { display: flex; align-items: center; }
+
+/* Header alignment: the header and the page share the same edges, but Discourse pads the
+   hamburger, the logo and the right-hand icons inside them, so the header read as slightly
+   indented. Pull each item out by its own padding so the hamburger icon starts exactly where the
+   page content starts, the logo follows at a fixed 20px gap, and the avatar ends where the content
+   ends. */
+.d-header .header-sidebar-toggle button {
+  width: auto;
+  justify-content: flex-start;
+  margin-left: -0.2143em;          /* = the button's own padding */
+  margin-right: 20px;
+}
+.d-header .header-sidebar-toggle button .d-icon { margin: 0; }
+.d-header .home-logo-wrapper-outlet .title { margin: 0; }
+.d-header .d-header-icons > li:last-child,
+.d-header .auth-buttons:last-child { margin-right: -0.36em; }   /* avatar sits inside 0.36em of padding */
+.d-header .d-header-icons { margin-right: 0; }
+/* Topic title docked in the header after scrolling */
+.d-header .extra-info-wrapper .topic-link { font-family: var(--heading-font-family); font-weight: 600; }
+.d-header-icons .icon:hover,
+.d-header-icons .icon:focus { background: var(--gbif-brand-soft); }
+
+/* ---------- Tabs ----------
+   Two kinds, used consistently:
+   - Filter row on topic lists (Categories · Latest · New · Hot): outlined chips, active one filled
+     green, set in the "Filter row" section below.
+   - Every other tab bar (profile, groups, badges, search, admin…): quiet text tabs, the active one
+     in text colour with a 2px green underline, like the blog's table of contents. */
+.nav-pills { gap: 4px; }
+.nav-pills > li > a {
+  border: 0;
+  border-radius: var(--gbif-radius) var(--gbif-radius) 0 0;
+  background: transparent;
+  color: var(--gbif-muted);
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 400;
+}
+.nav-pills > li > a:hover { background: var(--gbif-brand-soft); color: var(--primary); }
+.nav-pills > li > a.active,
+.nav-pills > li.active > a {
+  background: transparent;
+  color: var(--primary);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--gbif-brand);
+}
+.nav-pills > li > a.active::after,
+.nav-pills > li.active > a::after,
+.nav-pills > li > a:hover::after { display: none; }   /* Discourse's own underline bar */
+.nav-pills > li > a .d-icon { color: inherit; opacity: .8; }
+
+/* Filter row on topic lists: outlined chips */
+.navigation-container .nav-pills { gap: 8px; }
+.navigation-container .nav-pills > li > a {
+  border: 1px solid var(--gbif-rule-strong);
+  border-radius: var(--gbif-radius);
+  color: var(--primary);
+}
+.navigation-container .nav-pills > li > a:hover {
+  background: var(--gbif-brand-soft);
+  border-color: var(--gbif-brand-strong);
+}
+.navigation-container .nav-pills > li > a.active,
+.navigation-container .nav-pills > li.active > a {
+  background: var(--gbif-brand);
+  border-color: var(--gbif-brand);
+  color: var(--secondary);
+  box-shadow: none;
+}
+
+/* Profile page navigation: tabs sized to their label (Discourse stretches them to fill the row),
+   a hairline under each tab row, sub-tabs a little smaller */
+.user-navigation { border-bottom: 1px solid var(--gbif-rule); }
+.user-navigation-primary { margin-top: 8px; }
+.user-navigation-secondary { margin-bottom: 24px; }
+.user-main .user-navigation .horizontal-overflow-nav .nav-pills { gap: 4px; justify-content: flex-start; }
+.user-main .user-navigation .horizontal-overflow-nav .nav-pills > li { flex: 0 0 auto; }
+.user-main .user-navigation .horizontal-overflow-nav .nav-pills > li > a { justify-content: flex-start; width: auto; }
+.user-main .user-navigation-secondary .horizontal-overflow-nav .nav-pills > li > a { font-size: 14px; padding: 8px 12px; }
+.user-navigation-secondary .navigation-controls .btn { height: 36px; }
+
+/* Profile page: name in Bitter, section titles without capitals */
+.user-profile-names__primary {
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.user-content .stats-title,
+.top-section .stats-title {
+  text-transform: none;
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--primary);
+  letter-spacing: 0;
+}
+
+/* Lists of posts (profile activity, search results): Bitter titles in text grey, hairline rows */
+.user-stream-item .title a,
+.fps-result .topic-title,
+.fps-result .search-link .topic-title {
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  color: var(--primary);
+}
+.user-stream-item .title a:hover,
+.fps-result .search-link:hover .topic-title { color: var(--gbif-brand); }
+.user-stream-item { border-bottom: 1px solid var(--gbif-rule); padding-block: 20px; }
+.user-stream-item .excerpt,
+.fps-result .blurb { color: var(--gbif-muted); line-height: 1.6; }
+.fps-result { padding-block: 20px; border-bottom: 1px solid var(--gbif-rule); margin-bottom: 0; }
+
+/* Card grids elsewhere (badges, groups): hairline frame, no shadow, Bitter titles */
+.badge-card, .group-box {
+  border: 1px solid var(--gbif-rule-strong);
+  border-radius: var(--gbif-radius);
+  box-shadow: none;
+}
+.badge-card:hover, .group-box:hover { border-color: var(--gbif-brand-strong); }
+.badge-card .badge-link, .group-box .group-info-name {
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Tags page: tags as outlined chips instead of square bullets */
+.tags-index .tag-box .discourse-tag.bullet,
+.tag-list .discourse-tag.bullet {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--primary-low-mid);
+  border-radius: var(--gbif-radius);
+  color: var(--primary);
+  font-size: 13px;
+}
+.tags-index .tag-box .discourse-tag.bullet::before,
+.tag-list .discourse-tag.bullet::before { display: none; }
+.tags-index .tag-box .discourse-tag.bullet:hover { background: var(--gbif-brand-soft); border-color: var(--gbif-brand-strong); }
+.tags-index .tag-box .tag-count { color: var(--gbif-muted); }
+
+/* ---------- Buttons ---------- */
+.btn { border-radius: var(--gbif-radius); font-weight: 400; }
+.btn-primary {
+  background: var(--gbif-brand);
+  color: var(--secondary);
+  border: 1px solid var(--gbif-brand-strong);
+  font-weight: 500;
+}
+.btn-primary:hover,
+.btn-primary:focus { background: var(--gbif-brand-strong); color: var(--secondary); }
+.btn-default {
+  background: transparent;
+  border: 1px solid var(--gbif-rule-strong);
+  color: var(--primary);
+}
+.btn-default:hover,
+.btn-default:focus { background: var(--gbif-brand-soft); border-color: var(--gbif-brand-strong); color: var(--primary); }
+.btn-default:hover .d-icon,
+.btn-default:focus .d-icon { color: var(--primary); }
+.btn-flat:hover, .btn-flat:focus { background: var(--gbif-brand-soft); }
+
+/* ---------- Inputs ---------- */
+input[type="text"], input[type="email"], input[type="password"], input[type="search"],
+input[type="number"], input[type="url"], textarea, .select-kit .select-kit-header {
+  border-radius: var(--gbif-radius);
+}
+input:focus, textarea:focus, .select-kit.is-expanded .select-kit-header {
+  border-color: var(--gbif-brand) !important;
+  box-shadow: 0 0 0 1px var(--gbif-brand) !important;
+  outline: none;
+}
+
+/* ---------- Topic list: laid out like the Data Blog list view ----------
+   Rows breathe (28px above and below), dark hairlines between them (the blog's text-grey rule),
+   titles flush with the line, Bitter SemiBold 20px, a muted 2-line excerpt, and the category and
+   tags as small outlined chips, like the blog's topic chips. */
+.list-controls { margin-bottom: 24px; }
+.topic-list { border-collapse: collapse; }
+.topic-list th {
+  color: var(--gbif-muted);
+  font-weight: 400;
+  font-size: var(--font-down-1);
+  padding: 0 8px 12px;
+  border-bottom: 1px solid var(--primary);
+}
+.topic-list th:first-child { padding-left: 20px; }
+.topic-list th:last-child { padding-right: 20px; }
+.topic-list .topic-list-item { border-bottom: 1px solid var(--gbif-rule); }   /* light lines between topics; the dark one only under the header */
+.topic-list .topic-list-item td {
+  border-bottom: 0;
+  padding: 40px 8px;
+  vertical-align: top;
+}
+.topic-list .topic-list-item td:first-child { padding-left: 20px; }   /* room for the selected-topic bar */
+.topic-list .topic-list-item td.main-link { padding-right: 32px; }
+.topic-list .topic-list-item td:last-child { padding-right: 20px; }
+/* Numbers and avatars sit level with the title, not in the middle of the row */
+.topic-list .topic-list-item td.posters,
+.topic-list .topic-list-item td.num { padding-top: 43px; }
+/* Replies, views and activity: Discourse pads the replies link (12px) and the activity link (15px)
+   but not the views number, so the three sat at different heights. Same box for all three. */
+.topic-list td.num a,
+.topic-list td.num .number,
+.topic-list td.num .relative-date {
+  display: inline;
+  padding: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.topic-list .topic-list-item:hover { background: var(--hover); }
+.topic-list .topic-list-item:hover a.title { color: var(--gbif-brand); }
+/* Selected topic (last opened, or picked with the keyboard): a 2px green bar on a soft green row,
+   like the blog's active table-of-contents entry. Discourse's own 3px bar on the first cell is replaced. */
+.topic-list .topic-list-item.selected { background: var(--gbif-brand-soft); }
+.topic-list .topic-list-item td,
+.topic-list .topic-list-item.selected td { box-shadow: none; }
+.topic-list .topic-list-item.selected td:first-child { box-shadow: inset 2px 0 0 var(--gbif-brand); }
+.topic-list .topic-list-item.selected .topic-excerpt { color: var(--gbif-muted); }
+
+.topic-list .main-link a.title {
+  font-size: 1.25rem;            /* 20px, the blog's list title */
+  line-height: 1.3;
+  color: var(--primary);
+  padding: 0;
+}
+.topic-list .main-link a.title:hover {
+  color: var(--gbif-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.topic-list .main-link a.title.visited:not(:hover) { color: var(--primary); }
+.topic-list .topic-statuses .d-icon { color: var(--gbif-muted); }
+
+/* Meta line: category and tags as chips */
+.topic-list .link-bottom-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 12px;
+}
+.topic-list .link-bottom-line .badge-category__wrapper,
+.topic-list .link-bottom-line .discourse-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--primary);
+  border-radius: var(--gbif-radius);
+  color: var(--primary);
+  font-size: 12px;
+  line-height: 1;
+  margin: 0;
+  background: transparent;
+}
+.topic-list .link-bottom-line .discourse-tag { border-color: var(--primary-low-mid); color: var(--gbif-muted); }
+/* Quieter category chip in the list, so the title leads */
+.topic-list .link-bottom-line .badge-category__wrapper { border-color: var(--primary-low-mid); color: var(--gbif-muted); }
+.topic-list .link-bottom-line .badge-category__name { color: var(--gbif-muted); }
+.topic-list .link-bottom-line .discourse-tag::before { display: none; }   /* no square before tags */
+.topic-list .link-bottom-line .discourse-tags { display: contents; }
+.topic-list .link-bottom-line .discourse-tags__tag-separator { display: none; }
+.topic-list .link-bottom-line .badge-category__wrapper:hover,
+.topic-list .link-bottom-line .discourse-tag:hover {
+  background: var(--gbif-brand-soft);
+  border-color: var(--gbif-brand-strong);
+  color: var(--primary);
+}
+
+.topic-list .topic-excerpt {
+  max-width: 65ch;
+  margin-top: 16px;
+  padding-right: 0;
+  font-size: var(--font-0);
+  line-height: 1.6;
+  color: var(--gbif-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.topic-list .num, .topic-list .activity, .topic-list .num .number { color: var(--gbif-muted); font-weight: 400; }
+.topic-list .posters a:not(.latest) { opacity: .9; }
+
+/* Navigation row: lighter dropdown labels, like the blog's chips */
+.category-breadcrumb .select-kit-header,
+.category-breadcrumb .select-kit-header .name { font-weight: 400; }
+
+/* ---------- Homepage (categories page): laid out like the Data Blog homepage ---------- */
+
+/* Welcome banner: Bitter headline, muted lede, underline search, chips; less empty space */
+html:root {
+  --d-welcome-banner-padding-top: 56px;
+  --d-welcome-banner-padding-bottom: 40px;
+}
+.welcome-banner__title {
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--primary);
+}
+.welcome-banner__subheader { font-family: var(--font-family); font-weight: 400; }
+.gbif-lede {
+  max-width: 34rem;
+  margin: 0 auto 32px;
+  text-align: center;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--gbif-muted);
+}
+.welcome-banner .search-menu { max-width: 520px; }
+.welcome-banner .search-input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--primary);
+  border-radius: 0;
+  box-shadow: none;
+}
+.welcome-banner .search-input:focus-within {
+  border-bottom-color: var(--gbif-brand);
+  box-shadow: 0 1px 0 0 var(--gbif-brand);
+  outline: none;
+}
+.welcome-banner .search-input input,
+.welcome-banner .search-input input:focus { background: transparent; border: 0 !important; box-shadow: none !important; }
+
+/* Chips: outlined, filled with green on hover; used under the search and in the Latest list */
+.gbif-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 980px;
+  margin: 28px auto 0;
+}
+.gbif-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--primary);
+  border-radius: var(--gbif-radius);
+  color: var(--primary);
+  font-size: 13px;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gbif-chips .gbif-chip, .gbif-chips .gbif-chip:visited { color: var(--primary); }
+.gbif-chip:hover, .gbif-chip:focus-visible {
+  background: var(--gbif-brand-soft);
+  border-color: var(--gbif-brand-strong);
+  color: var(--primary);
+}
+.gbif-chip__count { color: var(--gbif-muted); font-size: .9em; }
+.gbif-chip--small { padding: 5px 10px; font-size: 12px; line-height: 1; }
+.gbif-chip__dot { width: 8px; height: 8px; border-radius: 2px; background: var(--gbif-cat, var(--primary-low-mid)); flex: none; }
+
+/* Filter row: on the homepage the Categories and Tags dropdowns repeat the Categories tab, so
+   they are hidden there; inside a category they stay. */
+body.categories-list .navigation-container:not(.category-navigation) .category-breadcrumb { display: none; }
+body.categories-list .navigation-container { margin-bottom: 24px; }
+
+/* Filter row: tabs, dropdowns and buttons all 40px high, 15px text, regular weight, so the row
+   reads as one set of controls (like the blog's Cards/List toggle). Only the active tab and
+   New Topic are filled. */
+.navigation-container {
+  --gbif-control-h: 40px;
+  align-items: center;
+}
+.navigation-container .nav-pills { align-items: center; }
+.navigation-container .nav-pills > li > a,
+.navigation-container .navigation-controls .btn,
+.navigation-container .category-breadcrumb .select-kit-header,
+.navigation-container .navigation-controls .select-kit .select-kit-header {
+  box-sizing: border-box;
+  height: var(--gbif-control-h);
+  min-height: var(--gbif-control-h);
+  padding-block: 0;
+  padding-inline: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 400;
+}
+.navigation-container .nav-pills > li > a.active,
+.navigation-container .nav-pills > li.active > a,
+.navigation-container .navigation-controls .btn-primary,
+.navigation-container #create-topic { font-weight: 500; }
+.navigation-container .navigation-controls .btn .d-icon { font-size: 15px; margin: 0; }
+.navigation-container .navigation-controls { gap: 12px; align-items: center; }
+/* The default focus ring made New Topic look blue-edged; use the brand outline instead */
+.navigation-container #create-topic { border-color: var(--gbif-brand-strong); box-shadow: none; }
+.navigation-container #create-topic:focus-visible { outline: 2px solid var(--gbif-brand); outline-offset: 2px; }
+
+/* Category list (if the list layout is kept): no coloured bars, hairline rows, muted counts */
+.category-list tbody .category,
+.category-list tbody .category.no-category-style { border-left: 0 !important; }
+.category-list tbody tr { border-bottom: 1px solid var(--gbif-rule); }
+.category-list td.topics, .category-list td.topics .value { color: var(--gbif-muted); font-weight: 400; }
+
+/* Category cards ("Boxes" layout): one hairline frame, 4 columns, like the blog's card grid.
+   The frame is the grid's own border; the lines between cards are 1px shadows to the right of and
+   below each card, and the frame's clip hides the ones on its edges. */
+.category-boxes,
+.category-boxes-with-topics {
+  --category-boxes-text-alignment: left;
+  gap: 0;
+  margin-top: 0;
+  border: 1px solid var(--primary);
+  border-radius: var(--gbif-radius);
+  overflow: hidden;
+}
+/* 3 or 4 columns, picked so the last row comes out full: 4 when the number of categories divides
+   by 4 but not by 3 (4, 8, 16…), otherwise 3. Every row the same height. */
+.category-boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+@media (min-width: 961px) {
+  .category-boxes:has(> .category-box:nth-child(4n of .category-box):nth-last-child(1 of .category-box)):not(:has(> .category-box:nth-child(3n of .category-box):nth-last-child(1 of .category-box))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 960px)  { .category-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px)  { .category-boxes { grid-template-columns: 1fr; } }
+
+.category-boxes .category-box,
+.category-boxes-with-topics .category-box {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: 1px 0 0 var(--primary), 0 1px 0 var(--primary);
+}
+.category-boxes .category-box:hover { background: var(--hover); }
+.category-boxes .category-box > .category-box-inner,
+.category-boxes .category-box { height: auto; min-height: 100%; }
+.category-boxes .category-box-inner,
+.category-boxes-with-topics .category-box-inner,
+.category-boxes .category-box .category-box-inner {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(20px, 2vw, 28px);
+  height: 100%;
+}
+.category-boxes.no-logos .category-box .category-box-inner > a { padding: 0; }
+.category-boxes .category-details { display: flex; flex-direction: column; flex: 1; }
+.category-boxes .category-box-heading { margin-bottom: 12px; }
+.category-boxes h3 {
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  text-align: left;
+}
+/* The category icon sits on its own line above the name, so every name starts at the same left
+   edge and long names wrap cleanly. Colour squares (categories without an icon) get the same slot. */
+.category-boxes h3 .badge-category { flex-direction: column; align-items: flex-start; gap: 14px; }
+.category-boxes h3 .badge-category > .d-icon { font-size: 20px; width: 20px; height: 20px; margin: 0; }
+.category-boxes h3 .badge-category.--style-square::before { width: 14px; height: 14px; margin: 3px 0; border-radius: 2px; }
+/* Names wrap instead of being cut off */
+.category-boxes h3 { overflow: visible; }
+.category-boxes h3 .badge-category,
+.category-boxes h3 .badge-category__wrapper,
+.category-boxes h3 .badge-category__name {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+}
+/* Keep the category's colour on its icon only (also once visited) */
+.category-boxes h3 .badge-category__name,
+.category-boxes a:visited h3 .badge-category__name { color: var(--primary); }
+.category-boxes .category-box:hover h3 .badge-category__name { color: var(--gbif-brand); }
+.category-boxes .description {
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--gbif-muted);
+  margin-bottom: 20px;
+  -webkit-line-clamp: 3;
+}
+/* Subcategories as small chips inside the card */
+.category-boxes .subcategories { gap: 6px; margin-bottom: 20px; position: relative; z-index: 1; }
+.category-boxes .subcategories .subcategory {
+  padding: 5px 10px;
+  border: 1px solid var(--primary-low-mid);
+  border-radius: var(--gbif-radius);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--gbif-muted);
+}
+.category-boxes .subcategories .subcategory:hover { background: var(--gbif-brand-soft); border-color: var(--gbif-brand-strong); }
+.category-boxes .subcategories .badge-category__name { color: var(--primary); }
+/* Foot of each card: topic count and "Browse" (from the theme's component) */
+.gbif-box-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  position: relative;
+  z-index: 1;   /* above the card's full-size link layer */
+}
+.gbif-box-foot__count { font-size: 13px; color: var(--gbif-muted); }
+.gbif-box-foot__more,
+.gbif-feed__more,
+.gbif-blog__more {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gbif-brand);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.gbif-box-foot__more:hover, .gbif-feed__more:hover, .gbif-blog__more:hover { color: var(--gbif-brand-strong); }
+
+/* Latest and From the Data Blog, below the categories */
+.gbif-feed { margin-top: clamp(48px, 6vw, 80px); }
+.gbif-feed__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--primary);
+}
+.gbif-feed__title { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+.gbif-latest__list { list-style: none; margin: 0; padding: 0; }
+.gbif-latest__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  padding: 20px 20px;
+  border-bottom: 1px solid var(--gbif-rule);
+}
+.gbif-latest__row:hover { background: var(--hover); }
+.gbif-latest__main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; min-width: 0; }
+.gbif-latest__title {
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--primary);
+}
+.gbif-latest__title:hover { color: var(--gbif-brand); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.gbif-latest__meta { flex: none; font-size: 13px; color: var(--gbif-muted); white-space: nowrap; }
+@media (max-width: 640px) {
+  .gbif-latest__row { flex-direction: column; gap: 8px; padding: 18px 0; }
+}
+
+.gbif-blog__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--primary);
+  border-top: 0;
+  border-radius: 0 0 var(--gbif-radius) var(--gbif-radius);
+  overflow: hidden;
+}
+@media (max-width: 1280px) { .gbif-blog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px)  { .gbif-blog__grid { grid-template-columns: 1fr; } }
+.gbif-blog__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(20px, 2vw, 28px);
+  box-shadow: 1px 0 0 var(--primary), 0 1px 0 var(--primary);
+}
+.gbif-blog__date { font-size: 12px; color: var(--gbif-muted); }
+.gbif-blog__title { margin: 0 0 14px; font-size: 1.125rem; line-height: 1.3; }
+.gbif-blog__title a { color: var(--primary); }
+.gbif-blog__title a:hover { color: var(--gbif-brand); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.gbif-blog__more { margin-top: auto; align-self: flex-start; }
+
+/* ---------- Header: links to the GBIF family ---------- */
+/* The links sit next to the avatar: they take the free space, so the icon group must not also
+   push itself right (that split the space and left the links floating in the middle). */
+.d-header .before-header-panel-outlet { margin-left: auto; }
+.d-header .contents:has(.gbif-header-links) .panel { margin-left: 0; }
+.gbif-header-links { display: flex; align-items: center; gap: 28px; margin: 0 28px 0 32px; }
+.gbif-header-links .gbif-header-links__link,
+.gbif-header-links .gbif-header-links__link:visited { font-size: 15px; color: var(--header_primary); white-space: nowrap; }
+.gbif-header-links__link:hover { color: var(--gbif-brand); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 900px) { .gbif-header-links { display: none; } }
+.mobile-view .gbif-header-links { display: none; }
+
+/* ---------- Tags: outlined chips ---------- */
+.discourse-tag.box {
+  background: transparent;
+  border: 1px solid var(--gbif-rule-strong);
+  border-radius: var(--gbif-radius);
+  color: var(--primary);
+  padding: 3px 9px;
+  font-size: var(--font-down-1);
+}
+a.discourse-tag.box:hover { background: var(--gbif-brand-soft); border-color: var(--gbif-brand-strong); }
+.discourse-tag.simple { color: var(--gbif-muted); }
+
+/* Category badges keep their colour square; the label stays in text grey */
+.badge-category__name { color: var(--primary-high); }
+
+/* ---------- Sidebar ---------- */
+.sidebar-section-link-wrapper .sidebar-section-link { border-radius: var(--gbif-radius); }
+.sidebar-section-link-wrapper .sidebar-section-link:hover { background: var(--gbif-brand-soft); }
+.sidebar-section-link-wrapper .sidebar-section-link.active {
+  background: var(--gbif-brand-soft);
+  color: var(--primary);
+  font-weight: 500;
+  box-shadow: inset 2px 0 0 var(--gbif-brand);
+}
+.sidebar-section-link-wrapper .sidebar-section-link.active .sidebar-section-link-prefix .d-icon { color: var(--gbif-brand); }
+.sidebar-section-header-text { text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+/* ---------- Topic page: laid out like a Data Blog post ----------
+   The title gets its own block (space above, category chip below, a dark hairline under it), each
+   post starts on a hairline with room around the byline, and the text keeps the blog's reading
+   rhythm: 17px, 1.75 leading, 1.4em between paragraphs. */
+#main-outlet { padding-top: 32px; }
+#topic-title { margin: 24px 0 40px; }
+#topic-title .title-wrapper { padding-bottom: 32px; border-bottom: 1px solid var(--primary); }
+#topic-title h1, #topic-title .fancy-title {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--primary);
+  margin-bottom: 0;
+}
+/* Category and tags under the title: outlined chips, as in the topic list */
+#topic-title .topic-category { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#topic-title .topic-category .badge-category__wrapper,
+#topic-title .topic-category .discourse-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px; border: 1px solid var(--primary); border-radius: var(--gbif-radius);
+  color: var(--primary); font-size: 13px; line-height: 1; margin: 0; background: transparent;
+}
+#topic-title .topic-category .discourse-tag { border-color: var(--primary-low-mid); color: var(--gbif-muted); }
+#topic-title .topic-category .discourse-tag::before { display: none; }
+#topic-title .topic-category .discourse-tags { display: contents; }
+#topic-title .topic-category .discourse-tags__tag-separator { display: none; }
+
+/* Each post: a hairline above, room around it */
+.topic-post { margin-bottom: 0; }
+.topic-post .topic-avatar,
+.topic-post .topic-body {
+  border-top: 1px solid var(--gbif-rule);
+  padding-top: 32px;
+}
+.topic-post:first-of-type .topic-avatar,
+.topic-post:first-of-type .topic-body,
+.post-stream > .topic-post:first-child .topic-avatar,
+.post-stream > .topic-post:first-child .topic-body { border-top: 0; padding-top: 0; }
+.topic-post .topic-body { padding-left: 24px; padding-right: 0; }
+.topic-meta-data { margin-bottom: 4px; }
+.topic-meta-data .names span.username a, .topic-meta-data .names .first a { font-weight: 500; color: var(--primary); }
+.topic-meta-data .post-infos, .topic-meta-data .post-date { color: var(--gbif-muted); }
+.topic-meta-data .names .new-user a { color: var(--gbif-muted); }
+
+.topic-body .cooked {
+  padding: 16px 0 8px;
+  font-size: 1.0625rem;   /* 17px */
+  line-height: 1.75;
+}
+.cooked p, .cooked ul, .cooked ol { margin: 0 0 1.4em; }
+.cooked li + li { margin-top: .35em; }
+.cooked li > p { margin: 0; }
+.cooked li > p + p { margin-top: .6em; }
+.cooked h2 { margin: 1.8em 0 .6em; }
+.cooked h3 { margin: 1.6em 0 .5em; }
+.topic-body .cooked > *:last-child { margin-bottom: 0; }
+section.post-menu-area { margin: 20px 0 32px; }
+
+.cooked a:not(.mention):not(.hashtag-cooked):not(.onebox *) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.cooked blockquote,
+.d-editor-preview blockquote {
+  background: transparent;
+  border-left: 2px solid var(--gbif-brand);
+  padding: .2em 0 .2em 1.25em;
+  color: var(--primary);
+}
+aside.quote .title {
+  background: transparent;
+  border-left: 2px solid var(--gbif-rule-strong);
+}
+aside.quote blockquote { border-left-color: var(--gbif-rule-strong); background: var(--hover); }
+.cooked img:not(.emoji):not(.avatar), .cooked pre, .cooked .onebox, aside.onebox {
+  border-radius: var(--gbif-radius);
+}
+.cooked pre code, .cooked code {
+  background: var(--hover);
+  border-radius: 2px;
+}
+.cooked table thead th { border-bottom: 1px solid var(--gbif-rule-strong); }
+.cooked table tbody tr:nth-child(even) { background: var(--hover); }
+
+/* Timeline: start level with the first post, not the title */
+.topic-navigation.with-timeline { margin-top: 0; }
+
+/* Post controls and timeline */
+.post-controls .btn:hover, .post-controls .btn:focus { background: var(--gbif-brand-soft); }
+/* Timeline: only the thin handle is green; the date box keeps Discourse's own colours */
+.timeline-container .topic-timeline .timeline-handle { background: var(--gbif-brand); }
+/* Topic map (views, links, people, read time): an open strip between two hairlines, like the
+   blog's byline, lined up with the post text. Numbers in text grey, labels muted. */
+.topic-map {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  border-top: 1px solid var(--gbif-rule);
+  border-bottom: 1px solid var(--gbif-rule);
+  padding-block: 16px;
+  margin-bottom: 8px;
+}
+.topic-map.--op { border-top: 1px solid var(--gbif-rule); }
+.topic-map__contents .number,
+.topic-map__stats .number,
+.topic-map a .number { color: var(--primary); font-weight: 500; }
+.topic-map__stats .topic-map__stat span:not(.number),
+.topic-map__stats .fk-d-menu__trigger span:not(.number),
+.topic-map .estimated-read-time span:not(.number) { color: var(--gbif-muted); }
+.topic-map__stats .fk-d-menu__trigger:hover .number { color: var(--gbif-brand); }
+.topic-map__stats { gap: 20px; }
+.topic-map .--users-summary { gap: 6px; }
+
+/* ---------- Menus, modals and cards: hairlines, no drop shadows ---------- */
+.menu-panel, .select-kit .select-kit-body, .d-modal__container,
+.fk-d-menu:not([data-identifier="usercard"]):not([data-identifier="category-card"]):not([data-identifier="group-card"]),
+.popup-menu, #reply-control {
+  border-radius: var(--gbif-radius);
+  border: 1px solid var(--gbif-rule-strong);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
+}
+#reply-control { border-radius: var(--gbif-radius) var(--gbif-radius) 0 0; border-bottom: 0; }
+
+/* ---------- User, group and category cards ----------
+   One hairline frame (the popup's), the avatar kept inside the card instead of sticking out of
+   its top edge, the name in Bitter, muted meta labels and badges as outlined chips. */
+.fk-d-menu[data-identifier="usercard"],
+.fk-d-menu[data-identifier="group-card"],
+.fk-d-menu[data-identifier="category-card"] {
+  border: 1px solid var(--primary-medium);
+  border-radius: var(--gbif-radius);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .08);
+  background: var(--secondary);
+}
+.fk-d-menu[data-identifier="usercard"] .fk-d-menu__inner-content,
+.fk-d-menu[data-identifier="group-card"] .fk-d-menu__inner-content,
+.fk-d-menu[data-identifier="category-card"] .fk-d-menu__inner-content { border-radius: var(--gbif-radius); }
+.user-card, .group-card, .category-card {
+  --card-width: 34em;
+  --avatar-width: 6em;
+  --avatar-margin: 0;          /* avatar inside the card */
+  border: 0;
+  border-radius: var(--gbif-radius);
+  box-shadow: none;
+}
+.user-card .card-content, .group-card .card-content, .category-card .card-content {
+  border: 0;
+  border-radius: var(--gbif-radius);
+  padding: 24px;
+  background: var(--secondary);
+}
+.user-card .first-row, .group-card .first-row { align-items: center; }
+.user-card .names__primary, .group-card .names__primary {
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--primary);
+}
+.user-card .names__secondary { color: var(--gbif-muted); }
+.user-card .card-row:not(.first-row) { margin-top: 16px; }
+.user-card .bio { line-height: 1.6; }
+.user-card .metadata { color: var(--primary); }
+.user-card .metadata .desc { color: var(--gbif-muted); }
+.user-card .badge-section { gap: 6px; }
+.user-card .badge-section .user-badge,
+.user-card .badge-section .more-user-badges a {
+  background: transparent;
+  border: 1px solid var(--primary-low-mid);
+  border-radius: var(--gbif-radius);
+  color: var(--primary);
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.user-card .badge-section .user-card-badge-link:hover .user-badge,
+.user-card .badge-section .more-user-badges a:hover {
+  background: var(--gbif-brand-soft);
+  border-color: var(--gbif-brand-strong);
+}
+
+/* ---------- Quick search results (the dropdown under any search box) ----------
+   Laid out like the topic list: Bitter title in text grey, category and tags on a quiet meta line,
+   a two-line muted excerpt, hairlines between results and room around each one. */
+.search-menu .results { padding-block: 4px; }
+.search-menu .results .heading { padding: 12px 20px 4px; }
+.search-menu .search-result-topic .list .item,
+.search-menu .search-result-post .list .item { border-bottom: 1px solid var(--gbif-rule); }
+.search-menu .search-result-topic .list .item:last-child,
+.search-menu .search-result-post .list .item:last-child { border-bottom: 0; }
+.search-menu .search-result-topic .list .search-link,
+.search-menu .search-result-post .list .search-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px;
+}
+.search-menu .search-link:hover,
+.search-menu .search-link:focus { background-color: var(--hover); }
+.search-menu .search-link .topic-title {
+  font-family: var(--heading-font-family);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--primary);
+}
+.search-menu .search-link:hover .topic-title,
+.search-menu .search-link:focus .topic-title { color: var(--gbif-brand); }
+.search-menu .search-link .topic-title .search-highlight { color: inherit; }
+.search-menu .search-result-topic .list .second-line,
+.search-menu .search-result-post .list .second-line {
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--gbif-muted);
+}
+.search-menu .search-result-topic .second-line .badge-category__name { color: var(--gbif-muted); }
+.search-menu .search-result-topic .list .item .blurb,
+.search-menu .search-result-post .list .item .blurb {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--gbif-muted);
+  hyphens: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.search-menu .blurb .date { color: var(--gbif-muted); opacity: .85; }
+.search-menu .blurb .search-highlight { color: var(--primary); }
+/* Category, tag and user rows in the same dropdown */
+.search-menu .search-result-category .search-link,
+.search-menu .search-result-tag .search-link,
+.search-menu .search-result-user .search-link { padding: 10px 20px; }
+
+/* ---------- Notifications (user menu and the notifications page) ----------
+   Unread: soft green row with a 2px green bar on the left, like the selected topic.
+   Read: plain. Rows separated by hairlines on the page. */
+html:root { --d-unread-notification-background: var(--gbif-brand-soft); }
+.user-menu .quick-access-panel li.unread,
+.user-menu .quick-access-panel li.pending,
+.user-notifications-list li.notification.unread,
+.user-notifications-list li.notification.pending {
+  box-shadow: inset 2px 0 0 var(--gbif-brand);
+}
+.user-menu .quick-access-panel li a,
+.user-notifications-list li.notification a { padding-left: 14px; }
+.user-notifications-list li.notification { border-bottom: 1px solid var(--gbif-rule); }
+.user-menu .quick-access-panel li:hover,
+.user-notifications-list li.notification:hover { background: var(--hover); }
+.user-menu .quick-access-panel li .d-icon,
+.user-notifications-list li .d-icon { color: var(--gbif-muted); }
+.user-menu .quick-access-panel li.unread .d-icon,
+.user-notifications-list li.unread .d-icon { color: var(--gbif-brand); }
+/* User menu: one frame, tabs column separated by a hairline, footer buttons the same height */
+.user-menu.menu-panel { border: 1px solid var(--primary-medium); box-shadow: 0 4px 20px rgba(0, 0, 0, .08); }
+.user-menu .menu-tabs-container { border-left: 1px solid var(--gbif-rule); }
+.user-menu .btn.btn-default,
+.user-menu .panel-body-bottom .btn { height: 40px; }
+
+/* ---------- Banners and notices ---------- */
+#banner, .global-notice .row .alert-global-notice {
+  border-radius: var(--gbif-radius);
+  background: var(--gbif-brand-soft);
+  border: 1px solid var(--gbif-brand-strong);
+  color: var(--primary);
+}
+.alert.alert-info { background: var(--gbif-brand-soft); border-radius: var(--gbif-radius); }
+
+/* ---------- No all-caps anywhere ---------- */
+.topic-list th, .sidebar-section-header-text, .directory table th, .user-stream .item .time,
+.user-main .about .secondary dt, .badge-card .badge-contents .badge-info .badge-grant {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}

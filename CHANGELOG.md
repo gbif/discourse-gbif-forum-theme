@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.3.4 (2026-12-10)
+- Topic list: replies, views and activity numbers aligned; light lines between topics; more space per topic; quieter category chip; excerpt limited to ~65 characters per line
+- Homepage cards: category icon on its own line above the name
+- Quick search results: Bitter titles, two-line excerpts, hairlines between results
+- Header aligned to the content edges; GBIF.org and Data Blog links next to the avatar
+
+## 0.3.0 (2026-12-10)
+- Consistent tabs across the forum (chips for the topic-list filter row, underlined text tabs elsewhere)
+- Profile pages, notifications, badges, groups, tags and search results restyled to match
+
+## 0.2.0 (2026-12-08)
+- Blog-style homepage: category card grid, intro line, category chips, Latest and "From the Data Blog" sections, header links
+
+## 0.1.0 (2026-12-08)
+- First version: GBIF Forum pill logo, Bitter/Rubik, GBIF Light/Dark palettes, Data Blog minimal v2 styling

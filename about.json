@@ -1,0 +1,50 @@
+{
+  "name": "GBIF Forum",
+  "about_url": "https://discourse.gbif.org",
+  "license_url": "https://github.com/gbif/discourse-gbif-forum-theme/blob/main/LICENSE",
+  "component": false,
+  "authors": "GBIF Secretariat",
+  "theme_version": "0.3.4",
+  "minimum_discourse_version": "3.3.0",
+  "assets": {
+    "forum_logo": "assets/gbif-forum-logo.svg",
+    "rubik_400": "assets/rubik-latin-400-normal.woff2",
+    "rubik_400_ext": "assets/rubik-latin-ext-400-normal.woff2",
+    "rubik_500": "assets/rubik-latin-500-normal.woff2",
+    "rubik_500_ext": "assets/rubik-latin-ext-500-normal.woff2",
+    "rubik_600": "assets/rubik-latin-600-normal.woff2",
+    "rubik_600_ext": "assets/rubik-latin-ext-600-normal.woff2",
+    "bitter_600": "assets/bitter-latin-600-normal.woff2",
+    "bitter_600_ext": "assets/bitter-latin-ext-600-normal.woff2"
+  },
+  "color_schemes": {
+    "GBIF Light": {
+      "primary": "4f4c4d",
+      "secondary": "ffffff",
+      "tertiary": "4c9c2e",
+      "quaternary": "499134",
+      "header_background": "ffffff",
+      "header_primary": "4f4c4d",
+      "highlight": "dbebd5",
+      "selected": "edf5ea",
+      "hover": "f8f7f7",
+      "danger": "c43c2f",
+      "success": "4c9c2e",
+      "love": "d9434b"
+    },
+    "GBIF Dark": {
+      "primary": "e9e8e8",
+      "secondary": "1f1d1e",
+      "tertiary": "74bf57",
+      "quaternary": "8fcc76",
+      "header_background": "1f1d1e",
+      "header_primary": "e9e8e8",
+      "highlight": "33492b",
+      "selected": "26331f",
+      "hover": "2b292a",
+      "danger": "ec6a5e",
+      "success": "74bf57",
+      "love": "f0737a"
+    }
+  }
+}

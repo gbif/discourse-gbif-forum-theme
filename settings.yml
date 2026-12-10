@@ -1,0 +1,43 @@
+intro_lede:
+  default: "Questions, answers and discussion about GBIF data, tools and the network."
+  description: "A muted line under the welcome headline, like the Data Blog intro. Leave empty to hide it."
+
+show_category_chips:
+  default: true
+  description: "Show the top-level categories as chips under the search box in the welcome banner."
+
+chip_hidden_categories:
+  type: list
+  list_type: simple
+  default: "uncategorized|trashcan|data-blog-preview"
+  description: "Category slugs to leave out of the chips under the search. Private and staff-only categories are always left out."
+
+show_latest:
+  default: true
+  description: "Show the latest topics below the categories on the homepage."
+
+latest_count:
+  default: 6
+  min: 0
+  max: 20
+  description: "How many latest topics to show on the homepage."
+
+data_blog_category_slug:
+  default: "data-blog"
+  description: "Slug of the forum category that holds the Data Blog discussions (the part after /c/ in its address). Leave empty to hide the Data Blog strip."
+
+data_blog_count:
+  default: 4
+  min: 0
+  max: 8
+  description: "How many Data Blog discussions to show on the homepage."
+
+data_blog_url:
+  default: "https://data-blog.gbif.org"
+  description: "Address of the Data Blog, for the link next to the strip."
+
+header_links:
+  type: list
+  list_type: simple
+  default: "GBIF.org,https://www.gbif.org|Data Blog,https://data-blog.gbif.org"
+  description: "Links on the right of the header, each as: Label,URL"
