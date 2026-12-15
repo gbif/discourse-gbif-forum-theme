@@ -2,6 +2,7 @@
 
 ## 0.4.1 (2026-12-15)
 - Forum logo green updated to #40852A, to match the IPT logo
+- Links in #40852A in light mode (dark mode keeps the lighter green so links stay readable)
 
 ## 0.4.0 (2026-12-15)
 - Mobile category list: no coloured side bars and no white line under each name; icon tiles, Bitter names, muted descriptions and counts, hairlines between categories, all on one left edge

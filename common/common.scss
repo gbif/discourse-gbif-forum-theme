@@ -56,6 +56,25 @@ html:root {
 body {
   font-family: var(--font-family);
 }
+
+/* ---------- Links: the IPT green ----------
+   #40852A matches the Forum and IPT logos. On the dark palette that green is too dark to read
+   (about 3.6:1 on the dark background), so dark mode keeps the palette's lighter green.
+   --scheme-type is set by Discourse's colour palettes; the media query covers browsers without
+   style queries when the palette follows the system setting. */
+html:root { --gbif-link: #40852A; }
+@media (prefers-color-scheme: dark) { html:root { --gbif-link: var(--tertiary); } }
+@container style(--scheme-type: dark) { body { --gbif-link: var(--tertiary); } }
+@container style(--scheme-type: light) { body { --gbif-link: #40852A; } }
+a { color: var(--gbif-link); }
+#main-outlet .cooked a:not(.mention):not(.hashtag-cooked):not(.btn),
+#main-outlet .description a,
+#main-outlet .category-description a,
+#main-outlet .gbif-box-foot__more,
+#main-outlet .gbif-feed__more,
+#main-outlet .gbif-blog__more,
+#main-outlet .user-stream-item .excerpt a,
+#main-outlet .fps-result .blurb a { color: var(--gbif-link); }
 h1, h2, h3, h4,
 .fancy-title,
 #topic-title h1,
