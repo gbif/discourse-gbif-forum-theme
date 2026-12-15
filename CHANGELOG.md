@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (2026-12-15)
+- Mobile category list: no coloured side bars and no white line under each name; icon tiles, Bitter names, muted descriptions and counts, hairlines between categories, all on one left edge
+- Mobile topic list: 20px around each topic and 17px titles, instead of the desktop sizes
+
 ## 0.3.9 (2026-12-10)
 - Dropdowns: one outline on the open button; search field flush on top of the list; category rows with room, hairlines, muted counts and two-line descriptions; current category marked like the selected topic; quieter "Remove filter"
 
