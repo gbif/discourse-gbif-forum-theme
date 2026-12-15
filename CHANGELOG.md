@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1 (2026-12-15)
+- Forum logo green updated to #40852A, to match the IPT logo
+
 ## 0.4.0 (2026-12-15)
 - Mobile category list: no coloured side bars and no white line under each name; icon tiles, Bitter names, muted descriptions and counts, hairlines between categories, all on one left edge
 - Mobile topic list: 20px around each topic and 17px titles, instead of the desktop sizes
